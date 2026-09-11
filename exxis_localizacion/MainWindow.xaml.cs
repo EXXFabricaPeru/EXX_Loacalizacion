@@ -34,6 +34,9 @@ namespace exxis_localizacion
 
             InitializeComponent();
             SetUpLogger();
+
+            var version = System.Reflection.Assembly.GetExecutingAssembly().GetName().Version;
+            this.Title = $"{this.Title} v.{version.Major}.{version.Minor}.{version.Build}";
         }
 
         private void Window_Loaded(object sender, RoutedEventArgs e)

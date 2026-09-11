@@ -71,6 +71,29 @@ namespace exxis_localizacion
                 Validar();
                 foreach (SB1Package pqt in ListaPaquetes)
                 {
+                    if (pqt.ListaTablas == null)
+                        throw new Exception("La plantilla Tablas de Usuario está mal configurado.");
+                    if (pqt.ListaCampos == null)
+                        throw new Exception( "La plantilla Campos de Usuario está mal configurado.");
+                    if (pqt.ListaObjetos == null)
+                        throw new Exception("La plantilla Objetos de Usuario está mal configurado.");
+                    if (pqt.ListaDatosObjetos == null)
+                        throw new Exception("La plantilla Datos Objetos está mal configurado.");
+                    if (pqt.ListaDatosTablas == null)
+                        throw new Exception("La plantilla Datos Tablas está mal configurado.");
+                    if (pqt.ListaCategorias == null)
+                        throw new Exception("La plantilla Gestor Consultas pestaña 'QueryCategories' está mal configurado.");
+                    if (pqt.ListaConsultasUsuario == null)
+                        throw new Exception("La plantilla Gestor Consultas pestaña 'UserQueries' está mal configurado.");
+                    if (pqt.ListaBusquedasFormateadas == null)
+                        throw new Exception("La plantilla Gestor Consultas pestaña 'FormattedSearches' está mal configurado.");
+                    //if (paquete.ListaFormatoElectronicos == null)
+                    //    MessageBox.Show("La plantilla de Tablas está mal configurado.");
+                    //if (paquete.ListaCrystals == null)
+                    //    MessageBox.Show("La plantilla de Tablas está mal configurado.");
+                    if (pqt.ListaScriptsNew == null)
+                        throw new Exception("La plantilla de Scripts está mal configurado.");
+
                     pqt.ListaTablas = pqt.ListaTablas.Where(x => x.Check).ToList();
                     pqt.ListaCampos = pqt.ListaCampos.Where(x => x.Check).ToList();
                     pqt.ListaObjetos = pqt.ListaObjetos.Where(x => x.Check).ToList();
@@ -96,56 +119,94 @@ namespace exxis_localizacion
         {
 
         }
-        public void Mostrar(List<SB1Package> listaPaquetes)
+        public string Mostrar(List<SB1Package> listaPaquetes)
         {
-            Thread T = new Thread(new ThreadStart(() =>
+            string obsservacion = string.Empty;
+            try
             {
-                ListaPaquetes = listaPaquetes;
-                string companyName = _frmPrincipal.SB1DataAccess.SB1Company.CompanyName;
-                string companyBD = _frmPrincipal.SB1DataAccess.SB1Company.CompanyDB;
-                NombreSociedad = $"{companyName} ({companyBD})";
-
-
-                foreach (SB1Package pqt in ListaPaquetes)
+                Thread T = new Thread(new ThreadStart(() =>
                 {
-                    pqt.Descargar(GetBDType(), _frmPrincipal.SB1DataAccess.SB1Company);
-                    logger.Debug($"Mostrar: descargando paquete = {pqt.Nombre}");
-                }
+                    ListaPaquetes = listaPaquetes;
+                    string companyName = _frmPrincipal.SB1DataAccess.SB1Company.CompanyName;
+                    string companyBD = _frmPrincipal.SB1DataAccess.SB1Company.CompanyDB;
+                    NombreSociedad = $"{companyName} ({companyBD})";
 
-                //Verificar que hayan cargado todos los paquetes
-                System.Timers.Timer t = new System.Timers.Timer(500);
-                t.Elapsed += new System.Timers.ElapsedEventHandler((object obj, System.Timers.ElapsedEventArgs args) =>
-                {
-                    if (ListaPaquetes == null || ListaPaquetes.Count == 0)
+
+                    foreach (SB1Package pqt in ListaPaquetes)
                     {
-                        Listo = false;
+                        pqt.Descargar(GetBDType(), _frmPrincipal.SB1DataAccess.SB1Company);
+                        logger.Debug($"Mostrar: descargando paquete = {pqt.Nombre}");
                     }
-                    bool listo = true;
-                    foreach (SB1Package sb1p in ListaPaquetes)
+
+                    //Verificar que hayan cargado todos los paquetes
+                    System.Timers.Timer t = new System.Timers.Timer(500);
+                    t.Elapsed += new System.Timers.ElapsedEventHandler((object obj, System.Timers.ElapsedEventArgs args) =>
                     {
-                        if (!sb1p.Listo)
+                        if (ListaPaquetes == null || ListaPaquetes.Count == 0)
                         {
-                            listo = false;
-                            break;
+                            Listo = false;
                         }
-                    }
-                    if (listo)
+                        bool listo = true;
+                        foreach (SB1Package sb1p in ListaPaquetes)
+                        {
+                            if (!sb1p.Listo)
+                            {
+                                listo = false;
+                                break;
+                            }
+                        }
+                        if (listo)
+                        {
+                            t.Stop();
+                            t.Dispose();
+                        }
+                        Listo = listo;
+                    });
+                    t.Start();
+
+                    Thread.Sleep(4000);
+
+                    foreach (SB1Package pqt in ListaPaquetes)
                     {
-                        t.Stop();
-                        t.Dispose();
+                        if (pqt.ListaTablas == null)
+                        {
+                            obsservacion = "La plantilla Tablas de Usuario está mal configurado.";
+                        }
+                        if (pqt.ListaCampos == null)
+                            obsservacion = "La plantilla Campos de Usuario está mal configurado.";
+                        if (pqt.ListaObjetos == null)
+                            obsservacion = "La plantilla Objetos de Usuario está mal configurado.";
+                        if (pqt.ListaDatosObjetos == null)
+                            obsservacion = "La plantilla Datos Objetos está mal configurado.";
+                        if (pqt.ListaDatosTablas == null)
+                            obsservacion = "La plantilla Datos Tablas está mal configurado.";
+                        if (pqt.ListaCategorias == null)
+                            obsservacion = "La plantilla Gestor Consultas pestaña 'QueryCategories' está mal configurado.";
+                        if (pqt.ListaConsultasUsuario == null)
+                            obsservacion = "La plantilla Gestor Consultas pestaña 'UserQueries' está mal configurado.";
+                        if (pqt.ListaBusquedasFormateadas == null)
+                            obsservacion = "La plantilla Gestor Consultas pestaña 'FormattedSearches' está mal configurado.";
+                        //if (paquete.ListaFormatoElectronicos == null)
+                        //    MessageBox.Show("La plantilla de Tablas está mal configurado.");
+                        //if (paquete.ListaCrystals == null)
+                        //    MessageBox.Show("La plantilla de Tablas está mal configurado.");
+                        if (pqt.ListaScriptsNew == null)
+                            obsservacion = "La plantilla de Scripts está mal configurado.";
                     }
-                    Listo = listo;
-                });
-                t.Start();
 
-                Thread.Sleep(4000);
-
-                this.Dispatcher.Invoke(() =>
-                {
-                    _frmPrincipal.Content = this;
-                });
-            }));
-            T.Start();
+                    this.Dispatcher.Invoke(() =>
+                    {
+                        _frmPrincipal.Content = this;
+                    });
+                }));
+                T.Start();
+                return obsservacion;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+           
         }
 
         private string GetBDType()

@@ -7,6 +7,7 @@ using ExxisBibliotecaClases.metodos;
 using ExxisBibliotecaClases.query;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
@@ -100,10 +101,12 @@ namespace exxis_localizacion.dataccess
                 try
                 {
                     string query = string.Empty;
-                    if (scriptfile.O.ScriptType == "S")
-                        query = $"DROP PROCEDURE \"{scriptfile.O.QueryDescription}\"";
-                    else
-                        query = $"DROP FUNCTION \"{scriptfile.O.QueryDescription.ToUpper()}\"";
+
+                  
+                        if (scriptfile.O.ScriptType == "S")
+                            query = $"DROP PROCEDURE \"{scriptfile.O.QueryDescription}\"";
+                        else
+                            query = $"DROP FUNCTION \"{scriptfile.O.QueryDescription.ToUpper()}\"";
 
                     qf = new QueryFactory(SB1Company, query);
                     qf.QueryExecuted += Qf_QueryExecuted;
@@ -484,6 +487,111 @@ namespace exxis_localizacion.dataccess
                 Common.LiberarObjeto(oUserTable);
             }
         }
+
+        public bool AddUserTableData2(DatosTabla datosobj, ref List<string> errorMessages)
+        {
+            SAPbobsCOM.UserTable oUserTable = null;
+            try
+            {
+                try
+                {
+                    oUserTable = SB1Company.UserTables.Item(datosobj.Nombre);
+                }
+                catch (Exception ex)
+                {
+                    logger.Warn($"AddUserTableData: tabla \"{datosobj.Nombre}\" no existe. {ex.Message}");
+                    return true;
+                }
+
+                //DATOS DE CABECERA
+                //se obvia las 2 primeras filas que contiene las cabeceras
+                foreach (RegistroTabla regObj in datosobj.Registros)
+                {
+                    KeyValuePair<string, object> regllave = regObj.Campos.FirstOrDefault(x => x.Key.CompareTo("Code") == 0);
+                    String valorllave = regllave.Value.ToString();
+
+                    bool existe = false;
+                    if (oUserTable.GetByKey(valorllave))
+                    {
+                        existe = true;
+                    }
+
+                    if (!oUserTable.GetByKey("-"))
+                    {
+                        string Accion = string.Empty;
+                        foreach (KeyValuePair<string, object> campo in regObj.Campos)
+                        {
+                            if (campo.Value != null && !string.IsNullOrWhiteSpace(campo.Value.ToString()))
+                            {
+                                switch (campo.Key)
+                                {
+                                    case "Accion":
+                                        Accion = campo.Value.ToString();
+                                        break;
+                                    case "Code":
+                                        oUserTable.Code = campo.Value.ToString();
+                                        break;
+                                    case "Name":
+                                        oUserTable.Name = campo.Value.ToString();
+                                        break;
+                                    default:
+                                        oUserTable.UserFields.Fields.Item(campo.Key).Value = campo.Value;
+                                        break;
+                                }
+                            }
+                        }
+                        string errorMessage = "";
+                        int ret = 0;
+
+                        try
+                        {
+                            if (Accion == "R")
+                            {
+                                if (existe)
+                                {
+                                    errorMessage = "No se pudo eliminar";
+                                    oUserTable.Remove();
+                                    errorMessage = "eliminado con éxito";
+                                }
+                            }
+                            else
+                            {
+                                if (!existe)
+                                {
+                                    errorMessage = "No se pudo agregar";
+                                    ret = oUserTable.Add();
+                                    errorMessage = "insertado con éxito";
+                                }
+                                else
+                                {
+                                    errorMessage = "No se pudo actualizar";
+                                    ret = oUserTable.Update();
+                                    errorMessage = "actualizado con éxito";
+                                }
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            logger.Error($"AddUserObjectData: XML = > {oUserTable.GetAsXML()}");
+                            errorMessage = $"[ERROR] Registro {datosobj.Nombre}[{valorllave}] {ex.Message}";
+                            errorMessages.Add(errorMessage);
+                            logger.Error($"AddUserTableData: {errorMessage}");
+                        }
+                    }
+                }
+                return (errorMessages.Count == 0);
+            }
+            catch (Exception ex)
+            {
+                logger.Error("AddUserTableData", ex);
+                throw ex;
+            }
+            finally
+            {
+                Common.LiberarObjeto(oUserTable);
+            }
+        }
+
         public bool AddUserObjectData(DatosObjeto datosobj, ref List<string> errorMessages)
         {
             SAPbobsCOM.GeneralService objService = null;
@@ -492,6 +600,12 @@ namespace exxis_localizacion.dataccess
                 objService = SB1Company.GetCompanyService().GetGeneralService(datosobj.Codigo);
 
                 string campollave = (datosobj.Tipo == SAPbobsCOM.BoUDOObjType.boud_Document ? "DocEntry" : "Code");
+
+                if (datosobj.Codigo == "EXX_GRUDET")
+                {
+
+                }
+
 
                 //DATOS DE CABECERA
                 foreach (RegistroObjeto regObj in datosobj.Registros)
@@ -534,7 +648,7 @@ namespace exxis_localizacion.dataccess
 
 
                     //Asignando TABLAS HIJAS
-                    foreach (DatosTabla childtable in regObj.TablasHijas)
+                    foreach (DatosTablaUDO childtable in regObj.TablasHijas)
                     {
                         SAPbobsCOM.GeneralDataCollection oChild = oCab.Child(childtable.Nombre);
 
@@ -611,7 +725,7 @@ namespace exxis_localizacion.dataccess
                 oFormattedSearches = (SAPbobsCOM.FormattedSearches)SB1Company.GetBusinessObject(SAPbobsCOM.BoObjectTypes.oFormattedSearches);
 
                 int fsid = getFormattedSearchId(frmtSrch.FormID, frmtSrch.ItemID, frmtSrch.ColumnID);
-
+                frmtSrch.QueryID = getQueryId(frmtSrch.ConsultaUsuarioRef);
                 bool existe = oFormattedSearches.GetByKey(fsid);
 
                 oFormattedSearches.FormID = frmtSrch.FormID;
@@ -656,6 +770,19 @@ namespace exxis_localizacion.dataccess
                 Common.LiberarObjeto(oFormattedSearches);
             }
         }
+
+        private int getQueryId(ConsultaUsuario consultaUsuarioRef)
+        {
+            String qry = "select \"IntrnalKey\" from \"OUQR\" WHERE \"QName\" = ${qname} AND \"QCategory\" = ${qcategory}";
+            QueryFactory qf = new QueryFactory(SB1Company, qry);
+            qf.SetString("qname", consultaUsuarioRef.QueryDescription);
+            qf.SetString("qcategory", consultaUsuarioRef.QueryCategory);
+
+            int queryid = qf.ExecuteSingleResult<int>();
+
+            return queryid;
+        }
+
         private int getFormattedSearchId(string formID, string itemID, string colID)
         {
             String qry = "select COALESCE(MAX(\"IndexID\"),-1) AS \"IndexID\" from \"CSHS\" WHERE \"FormID\" = ${formid} AND \"ItemID\" = ${itemid} AND \"ColID\" = ${colid}";
@@ -668,6 +795,7 @@ namespace exxis_localizacion.dataccess
 
             return fieldid;
         }
+
         public bool AddUserQuery(ref ConsultaUsuario uquerydef, out string errorMessage, string Accion)
         {
             errorMessage = "";
@@ -712,10 +840,11 @@ namespace exxis_localizacion.dataccess
                     {
                         errorMessage = $"Query \"{uquerydef.CategoriaConsultaRef.Name}\".\"{uquerydef.QueryDescription}\" creada correctamente";
                         iRet = oUserQueries.Add();
+
                         string nuevaLlave = SB1Company.GetNewObjectKey();
                         string[] llaves = nuevaLlave.Split('\t');
                         logger.Debug($"AddUserQuery: nueva llave = {nuevaLlave}, llave = {llaves[0]}");
-                        uquerydef.InternalKey = long.Parse(llaves[0]);
+                        if (!string.IsNullOrEmpty(llaves[0])) uquerydef.InternalKey = long.Parse(llaves[0]);
                     }
                     else
                     {
@@ -976,6 +1105,9 @@ namespace exxis_localizacion.dataccess
                         logger.Error($"ConectarDI: ({SB1Company.GetLastErrorCode()}) - {SB1Company.GetLastErrorDescription()}");
                         return false;
                     }
+
+                    SetRegionalConfig(SB1Company);
+
                     logger.Debug($"ConectarDI: idioma detectado '{SB1Company.language}'");
                     if (SB1Company.language != SAPbobsCOM.BoSuppLangs.ln_Spanish_La &&
                         SB1Company.language != SAPbobsCOM.BoSuppLangs.ln_English)
@@ -998,6 +1130,37 @@ namespace exxis_localizacion.dataccess
             }
             return true;
         }
+
+        public static void SetRegionalConfig(SAPbobsCOM.Company oCompany)
+        {
+            try
+            {
+                string decSeparator = oCompany.GetCompanyService().GetAdminInfo().DecimalSeparator;
+                string thsSeparator = oCompany.GetCompanyService().GetAdminInfo().ThousandsSeparator;
+
+                // Configuración de números y separadores
+                CultureInfo currentCulture = System.Threading.Thread.CurrentThread.CurrentCulture;
+                CultureInfo newCulture = new CultureInfo(currentCulture.IetfLanguageTag);
+                newCulture.NumberFormat.NumberDecimalSeparator = decSeparator;
+                newCulture.NumberFormat.CurrencyDecimalSeparator = decSeparator;
+                newCulture.NumberFormat.PercentDecimalSeparator = decSeparator;
+                newCulture.NumberFormat.NumberGroupSeparator = thsSeparator;
+                newCulture.NumberFormat.CurrencyGroupSeparator = thsSeparator;
+                newCulture.NumberFormat.PercentGroupSeparator = thsSeparator;
+
+                // Forzar formato de fecha a yyyyMMdd
+                newCulture.DateTimeFormat.ShortDatePattern = "yyyyMMdd";
+                newCulture.DateTimeFormat.DateSeparator = "";
+
+                System.Threading.Thread.CurrentThread.CurrentCulture = newCulture;
+                CultureInfo.DefaultThreadCurrentCulture = newCulture;
+            }
+            catch (Exception ex)
+            {
+                throw ex;
+            }
+        }
+
         private int SetConnectionContext()
         {
             int setConnectionContextReturn;

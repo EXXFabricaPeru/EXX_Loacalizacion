@@ -15,7 +15,7 @@ using System.Windows;
 
 namespace exxis_localizacion.entidades
 {
-    public class SB1Package: INotifyPropertyChanged
+    public class SB1Package : INotifyPropertyChanged
     {
         private static log4net.ILog logger = log4net.LogManager.GetLogger(MethodBase.GetCurrentMethod().DeclaringType.Name);
 
@@ -39,9 +39,10 @@ namespace exxis_localizacion.entidades
         }
 
         private string _oldHANAViewPackageName = "\"_SYS_BIC\".\"EXX_";
-        public string OldHANAViewPackageName { 
+        public string OldHANAViewPackageName
+        {
             get { return _oldHANAViewPackageName; }
-            set 
+            set
             {
                 _oldHANAViewPackageName = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("OldHANAViewPackageName"));
@@ -66,21 +67,25 @@ namespace exxis_localizacion.entidades
         private int _contadorItems = 0;
 
         private int _selectedItem = -1; //tab selecionado
-        public int SelectedItem { 
-            get { return _selectedItem; } 
-            set { 
+        public int SelectedItem
+        {
+            get { return _selectedItem; }
+            set
+            {
                 _selectedItem = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("SelectedItem"));
             }
         }
 
         private List<TablaUsuarioWrp> _listaTablas;
-        public List<TablaUsuarioWrp> ListaTablas { 
-            get { return _listaTablas; } 
-            set {
+        public List<TablaUsuarioWrp> ListaTablas
+        {
+            get { return _listaTablas; }
+            set
+            {
                 _listaTablas = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("ListaTablas"));
-            } 
+            }
         }
         public string TablasUsuarioId { get; internal set; }
         public ObjetoStats IndicadorTablas { get; private set; } = new ObjetoStats();
@@ -136,14 +141,16 @@ namespace exxis_localizacion.entidades
         }
         public string ObjetosUsuarioId { get; internal set; }
         public ObjetoStats IndicadorObjetos { get; private set; } = new ObjetoStats();
-        public System.Windows.Visibility ObjetosUsuarioExiste { 
-            get {
+        public System.Windows.Visibility ObjetosUsuarioExiste
+        {
+            get
+            {
                 return (ObjetosUsuarioId != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
             }
-            set { } 
+            set { }
         }
         public void ObjetosUsuariosChangeMode(int mode, string mensaje = null)
-        {            
+        {
             switch (mode)
             {
                 case ERROR:
@@ -169,8 +176,8 @@ namespace exxis_localizacion.entidades
             }
         }
 
-        private List<DatosTabla> _listaDatosTablas;
-        public List<DatosTabla> ListaDatosTablas
+        private List<DatosTablaUsuarioWrp> _listaDatosTablas;
+        public List<DatosTablaUsuarioWrp> ListaDatosTablas
         {
             get { return _listaDatosTablas; }
             set
@@ -180,6 +187,17 @@ namespace exxis_localizacion.entidades
             }
         }
         public ObjetoStats IndicadorDatosTablas { get; private set; } = new ObjetoStats();
+        private int _datosDatatableSelectedIndex;
+        public int DatosDatatableSelectedIndex
+        {
+            get { return _datosDatatableSelectedIndex; }
+            set
+            {
+                _datosDatatableSelectedIndex = value;
+                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("DatosObjetosSelectedIndex"));
+            }
+        }
+
         public string DatosTablasUsuarioId { get; internal set; }
         public System.Windows.Visibility DatosTablasExiste
         {
@@ -189,7 +207,7 @@ namespace exxis_localizacion.entidades
             }
             set { }
         }
-
+        //DatosDatatableSelectedIndex
         private List<DatosObjetoWrp> _listaDatosObjetos;
         public List<DatosObjetoWrp> ListaDatosObjetos
         {
@@ -211,12 +229,14 @@ namespace exxis_localizacion.entidades
             set { }
         }
         private int _datosObjetosSelectedIndex;
-        public int DatosObjetosSelectedIndex { 
-            get { return _datosObjetosSelectedIndex; } 
-            set {
+        public int DatosObjetosSelectedIndex
+        {
+            get { return _datosObjetosSelectedIndex; }
+            set
+            {
                 _datosObjetosSelectedIndex = value;
                 PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("DatosObjetosSelectedIndex"));
-            } 
+            }
         }
 
         private List<CategoriaConsultaWrp> _listaCategorias;
@@ -255,7 +275,7 @@ namespace exxis_localizacion.entidades
         {
             get
             {
-                return (GestorConsultasId != null  ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
+                return (GestorConsultasId != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
             }
             set { }
         }
@@ -286,7 +306,7 @@ namespace exxis_localizacion.entidades
         {
             get
             {
-                return (ModeloVistaId != null  && TipoBD.CompareTo("HANA") == 0? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
+                return (ModeloVistaId != null && TipoBD.CompareTo("HANA") == 0 ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
             }
             set { }
         }
@@ -319,7 +339,7 @@ namespace exxis_localizacion.entidades
         {
             get
             {
-                return (ScriptsId != null? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
+                return (ScriptsId != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
             }
             set { }
         }
@@ -350,7 +370,7 @@ namespace exxis_localizacion.entidades
         {
             get
             {
-                return (FormatosElectronicosId != null? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
+                return (FormatosElectronicosId != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
             }
             set { }
         }
@@ -371,18 +391,20 @@ namespace exxis_localizacion.entidades
         {
             get
             {
-                return (ReportesCrystalId != null? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
+                return (ReportesCrystalId != null ? System.Windows.Visibility.Visible : System.Windows.Visibility.Collapsed);
             }
             set { }
         }
 
-        public bool Listo { 
-            get {
+        public bool Listo
+        {
+            get
+            {
                 return IndicadorTablas.Listo && IndicadorCampos.Listo && IndicadorObjetos.Listo &&
                     IndicadorDatosTablas.Listo && IndicadorDatosObjetos.Listo && IndicadorGestorConsultas.Listo &&
                     IndicadorModeloVistas.Listo && IndicadorScripts.Listo && IndicadorGEP.Listo && IndicadorCrystal.Listo;
             }
-            set { } 
+            set { }
         }
         public void Descargar(string tipobd, SAPbobsCOM.Company sb1Company)
         {
@@ -406,6 +428,7 @@ namespace exxis_localizacion.entidades
             DescargarScripts();
             DescargarGEP();
             DescargarCrystals();
+
             logger.Debug($"Descargar: {this.Nombre} => {SelectedItem}");
         }
         private object getPackageDB(string companyDB)
@@ -418,7 +441,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorTablas"));
             _contadorItems++;
             if (SelectedItem == -1 && TablasUsuarioId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaTablas = resourceGrabber.GetUserTableList();
@@ -440,7 +464,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorCampos"));
             _contadorItems++;
             if (SelectedItem == -1 && CamposUsuarioId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaCampos = resourceGrabber.GetUserFieldList();
@@ -461,7 +486,8 @@ namespace exxis_localizacion.entidades
             ObjetosUsuariosChangeMode(WAIT);
             _contadorItems++;
             if (SelectedItem == -1 && ObjetosUsuarioId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaObjetos = resourceGrabber.GetUserObjectList();
@@ -482,13 +508,13 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorDatosTablas"));
             _contadorItems++;
             if (SelectedItem == -1 && DatosTablasUsuarioId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
-                    //Paquete.ListaDatosTablas = resourceGrabber.GetUserObjectsData(_frmPrincipal.SB1DataAccess.SB1Company);
-                    ListaDatosTablas = new List<DatosTabla>();
-                    throw new Exception("Datos no disponibles");
+                    ListaDatosTablas = resourceGrabber.GetUserTablesData(_sb1Company);
                     IndicadorDatosTablas.SetSucessMode();
+                    DatosDatatableSelectedIndex = 0;
                 }
                 catch (Exception ex)
                 {
@@ -506,7 +532,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorDatosObjetos"));
             _contadorItems++;
             if (SelectedItem == -1 && DatosObjetosUsuarioId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaDatosObjetos = resourceGrabber.GetUserObjectsData(_sb1Company);
@@ -529,7 +556,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorGestorConsultas"));
             _contadorItems++;
             if (SelectedItem == -1 && GestorConsultasId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaCategorias = resourceGrabber.GetQueryCategoryList();
@@ -553,7 +581,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorModeloVistas"));
             _contadorItems++;
             if (SelectedItem == -1 && ModeloVistaId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ModeloVistaPath = resourceGrabber.GetModeloVistas();
@@ -575,7 +604,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorScripts"));
             _contadorItems++;
             if (SelectedItem == -1 && ScriptsId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaScriptsNew = resourceGrabber.GetScriptListNew(_tipoBD);
@@ -598,7 +628,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorGEP"));
             _contadorItems++;
             if (SelectedItem == -1 && FormatosElectronicosId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaFormatoElectronicos = resourceGrabber.GetElectronicFormatList();
@@ -620,7 +651,8 @@ namespace exxis_localizacion.entidades
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs("IndicadorCrystal"));
             _contadorItems++;
             if (SelectedItem == -1 && ReportesCrystalId != null) SelectedItem = _contadorItems;
-            Thread T = new Thread(new ThreadStart(() => {
+            Thread T = new Thread(new ThreadStart(() =>
+            {
                 try
                 {
                     ListaCrystals = resourceGrabber.GetCrystalFormatList(_tipoBD);
@@ -644,7 +676,8 @@ namespace exxis_localizacion.entidades
 
                 Process.Start(path);
 
-            }catch(Exception ex)
+            }
+            catch (Exception ex)
             {
                 logger.Error("AbrirUbicacionModeloVistas", ex);
             }

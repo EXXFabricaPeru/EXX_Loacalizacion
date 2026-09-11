@@ -3,6 +3,7 @@ using ExxisBibliotecaClases.metodos;
 using SAPbobsCOM;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Reflection;
 
 namespace ExxisBibliotecaClases.query
@@ -18,8 +19,8 @@ namespace ExxisBibliotecaClases.query
         protected override List<T> Execute<T>(string qryStr, bool resultados)
         {
             string[] queryLines;
-            string queryAcum = "";
-
+            string queryAcum = qryStr;
+            queryAcum = queryAcum.Replace("LEN(", "LENGTH(");
             queryLines = qryStr.Split('\n');
 
             List<T> lista = null;
@@ -28,46 +29,76 @@ namespace ExxisBibliotecaClases.query
             {
                 res = (Recordset)sBO_Company.GetBusinessObject(SAPbobsCOM.BoObjectTypes.BoRecordset);
 
-                int begin = 0;
-                for (int i = 0; i < queryLines.Length; i++)
+                try
                 {
-                    string linea = queryLines[i].Trim();
-                    //linea = linea.StartsWith("--") ? "" : linea;
-                    if (linea.ToUpper().StartsWith("CREATE PROCEDURE") || linea.ToUpper().StartsWith("CREATE FUNCTION")) begin += 1;
-                    if (linea == "END;") begin -= 1;
-
-                    //remplazar funciones de MSSQL en HANA
-                    linea = linea.Replace("LEN(","LENGTH(");
-                    queryAcum += " \n" + linea;
-                    if (((linea.EndsWith(";") || linea == "END;") && begin == 0) || i == queryLines.Length - 1)
+                    if (!String.IsNullOrWhiteSpace(queryAcum))
                     {
-                        try
+                        res.DoQuery(queryAcum);
+                        logger.Debug($"Execute: {queryAcum}");
+                        if (resultados)
                         {
-                            queryAcum = queryAcum.Trim();
-                            if (!String.IsNullOrWhiteSpace(queryAcum))
-                            {
-                                res.DoQuery(queryAcum);
-                                logger.Debug($"Execute: {queryAcum}");
-                                if (resultados)
-                                {
-                                    lista = GetResultados<T>(res);
-                                    break;
-                                }
-                            }
+                            lista = GetResultados<T>(res);
                         }
-                        catch (Exception ex)
-                        {
-                            logger.Error($"Execute: {queryAcum}", ex);
-                            QueryExecutedEventArgs e = new QueryExecutedEventArgs()
-                            {
-                                Mensaje = ex.Message,
-                                EsError = true
-                            };
-                            OnQueryExecuted(e);
-                        }
-                        queryAcum = "";
                     }
                 }
+                catch (Exception ex)
+                {
+                    if (!queryAcum.Contains("DROP"))
+                    {
+                        logger.Error($"Execute: {queryAcum}", ex);
+                        QueryExecutedEventArgs e = new QueryExecutedEventArgs()
+                        {
+                            Mensaje = ex.Message,
+                            EsError = true
+                        };
+                        OnQueryExecuted(e);
+                        throw ex;
+                    }
+                }
+               
+                //int begin = 0;
+                //for (int i = 0; i < queryLines.Length; i++)
+                //{
+                //    string linea = queryLines[i].Trim();
+                //    //linea = linea.StartsWith("--") ? "" : linea;
+                //    if (linea.ToUpper().StartsWith("CREATE PROCEDURE") || linea.ToUpper().StartsWith("CREATE FUNCTION")) begin += 1;
+                //    if (linea == "END;") begin -= 1;
+
+                //    //remplazar funciones de MSSQL en HANA
+                //    linea = linea.Replace("LEN(","LENGTH(");
+                //    queryAcum += " \n" + linea;
+                //    if (((linea.EndsWith(";") || linea == "END;") && begin == 0) || i == queryLines.Length - 1)
+                //    {
+                //        try
+                //        {
+                //            queryAcum = queryAcum.Trim();
+                //            if (!String.IsNullOrWhiteSpace(queryAcum))
+                //            {
+                //                res.DoQuery(queryAcum);
+                //                logger.Debug($"Execute: {queryAcum}");
+                //                if (resultados)
+                //                {
+                //                    lista = GetResultados<T>(res);
+                //                    break;
+                //                }
+                //            }
+                //        }
+                //        catch (Exception ex)
+                //        {
+                //            if (!queryAcum.Contains("DROP"))
+                //            {
+                //                logger.Error($"Execute: {queryAcum}", ex);
+                //                QueryExecutedEventArgs e = new QueryExecutedEventArgs()
+                //                {
+                //                    Mensaje = ex.Message,
+                //                    EsError = true
+                //                };
+                //                OnQueryExecuted(e);
+                //            }
+                //        }
+                //        queryAcum = "";
+                //    }
+                //}
                 return lista;
             }
             catch (Exception ex)

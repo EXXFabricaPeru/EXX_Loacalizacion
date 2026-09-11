@@ -74,6 +74,7 @@ namespace exxis_localizacion
 
         private void btnContinuar_Click(object sender, RoutedEventArgs e)
         {
+            string validacion = string.Empty;
             List<SB1Package> lista = ListaPaquetes.Where(x => x.Check).ToList();
             if (lista.Count == 0)
             {
@@ -82,7 +83,21 @@ namespace exxis_localizacion
             }
 
             _frmPrincipal.PagCargando.Mostrar();
-            _frmPrincipal.PagParams.Mostrar(lista);
+            validacion = _frmPrincipal.PagParams.Mostrar(lista);
+
+            if (!string.IsNullOrEmpty(validacion))
+            {
+                MessageBox.Show(validacion);
+
+                Thread T = new Thread(new ThreadStart(() =>
+                {
+                    this.Dispatcher.Invoke(() =>
+                    {
+                        _frmPrincipal.PagPaquetes.Mostrar();
+                    });
+                }));
+                T.Start();
+            }
         }
 
         private string GetBDType()
